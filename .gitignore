@@ -1,0 +1,7 @@
+*.csv
+*.jpg
+*.xlsx
+__pycache__/
+*.py[cod]
+*.cpython-*.pyc
+*archive.zip

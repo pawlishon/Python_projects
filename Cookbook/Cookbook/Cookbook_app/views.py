@@ -48,6 +48,12 @@ def _normalize_ingredient_entries(raw_ingredients):
     return entries
 
 
+def _pagination_query(request):
+    query_params = request.GET.copy()
+    query_params.pop('page', None)
+    return query_params.urlencode()
+
+
 def home(request):
     recipies_list = Recipe.objects.all().order_by('id')
     paginator = Paginator(recipies_list, 50)  # 50 recipes per page
@@ -68,7 +74,12 @@ def home(request):
     return render(
         request,
         'home.html',
-        {'recipies': recipies, 'page_obj': recipies, 'favorite_ids': favorite_ids}
+        {
+            'recipies': recipies,
+            'page_obj': recipies,
+            'favorite_ids': favorite_ids,
+            'pagination_query': _pagination_query(request),
+        }
     )
     # return HttpResponse('<p> Home View </p>')
 
@@ -178,7 +189,15 @@ def search_results(request):
     except EmptyPage:
         recipies = paginator.page(paginator.num_pages)
 
-    return render(request, 'home.html', {'recipies': recipies, 'page_obj': recipies})
+    return render(
+        request,
+        'home.html',
+        {
+            'recipies': recipies,
+            'page_obj': recipies,
+            'pagination_query': _pagination_query(request),
+        },
+    )
 
 
 @login_required

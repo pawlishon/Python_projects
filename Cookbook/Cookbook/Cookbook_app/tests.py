@@ -28,6 +28,65 @@ class SearchResultsTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Chocolate Cake')
+        self.assertContains(response, 'src="/static/photos/r1.jpg"')
+
+    def test_recipe_detail_displays_recipe_photo(self):
+        response = self.client.get(reverse('recipe_detail', args=[self.recipe.file]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'src="/static/photos/r1.jpg"')
+
+    def create_paginated_recipes(self):
+        self.recipe.delete()
+        Recipe.objects.bulk_create([
+            Recipe(
+                file=file_no,
+                category='Dessert' if file_no <= 51 else 'Other',
+                difficulty='Easy',
+                ingredients='',
+                preparation_time='',
+                quantity='',
+                tags='',
+                title=f'Cake recipe {file_no}' if file_no <= 51 else 'Other recipe',
+                total_time='',
+                content='',
+            )
+            for file_no in range(1, 53)
+        ])
+
+    def test_pagination_preserves_category_filter(self):
+        self.create_paginated_recipes()
+
+        response = self.client.get(
+            reverse('search_results'),
+            {'title': '', 'categorylist': 'Dessert'},
+        )
+
+        self.assertContains(response, '?title=&amp;categorylist=Dessert&amp;page=2')
+
+        next_page = self.client.get(
+            reverse('search_results'),
+            {'title': '', 'categorylist': 'Dessert', 'page': 2},
+        )
+        self.assertEqual(len(next_page.context['recipies'].object_list), 1)
+        self.assertEqual(next_page.context['recipies'][0].category, 'Dessert')
+
+    def test_pagination_preserves_title_search(self):
+        self.create_paginated_recipes()
+
+        response = self.client.get(
+            reverse('search_results'),
+            {'title': 'Cake', 'categorylist': 'Dowolna'},
+        )
+
+        self.assertContains(response, '?title=Cake&amp;categorylist=Dowolna&amp;page=2')
+
+        next_page = self.client.get(
+            reverse('search_results'),
+            {'title': 'Cake', 'categorylist': 'Dowolna', 'page': 2},
+        )
+        self.assertEqual(len(next_page.context['recipies'].object_list), 1)
+        self.assertIn('Cake', next_page.context['recipies'][0].title)
 
 
 class UserAuthTests(TestCase):

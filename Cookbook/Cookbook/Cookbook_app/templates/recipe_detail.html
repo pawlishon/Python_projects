@@ -29,6 +29,11 @@
             <h1>{{recipe.title}}</h1>
         </header>
 
+        <img
+            class="recipe-detail-image"
+            src="{% static 'photos/' %}r{{ recipe.file }}.jpg"
+            alt="{{ recipe.title }}">
+
         {% if user.is_authenticated %}
             <div class="recipe-actions">
                 <form method="post" action="{% url 'toggle_favorite' recipe.file %}" class="inline-form">

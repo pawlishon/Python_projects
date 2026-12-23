@@ -5,6 +5,12 @@ from django.db.models import Q
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 
 
+def _pagination_query(request):
+    query_params = request.GET.copy()
+    query_params.pop('page', None)
+    return query_params.urlencode()
+
+
 def home(request):
     recipies = Recipe.objects.all()
     # Pagination
@@ -18,7 +24,11 @@ def home(request):
     except EmptyPage:
         # if the page is out of range, deliver the last page
         page_obj = paginator.page(paginator.num_pages)
-    return render(request, 'home.html', {'page_obj': page_obj})
+    return render(
+        request,
+        'home.html',
+        {'page_obj': page_obj, 'pagination_query': _pagination_query(request)},
+    )
 
 
 
@@ -53,4 +63,8 @@ def search_results(request):
     except EmptyPage:
         # if the page is out of range, deliver the last page
         page_obj = paginator.page(paginator.num_pages)
-    return render(request, 'home.html', {'page_obj': page_obj})
+    return render(
+        request,
+        'home.html',
+        {'page_obj': page_obj, 'pagination_query': _pagination_query(request)},
+    )
